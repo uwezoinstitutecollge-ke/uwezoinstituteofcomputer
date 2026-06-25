@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate Verification</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@600;700&family=Great+Vibes&display=swap');
+
+:root{
+  --bg:#0a0f1d;
+  --card-bg:#151b2b;
+  --heading-blue:#7dd7ff;
+  --orange:#f4c763;
+  --orange-dark:#d19b34;
+  --text-main:#f5f5f5;
+  --text-muted:#9cb3c9;
+  --green:#42c5ff;
+  --gold-light:#f9e4a4;
+  --gold-mid:#e1b758;
+  --gold-dark:#a47826;
+  --ribbon:#8c6f11;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:'Poppins', sans-serif;
+  color:var(--text-main);
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* soft ambient glow, top right of page */
+body::before{
+  content:"";
+  position:fixed;
+  top:-60px;
+  right:-60px;
+  width:220px;
+  height:220px;
+  background:radial-gradient(circle, rgba(125,215,255,0.35), transparent 70%);
+  filter:blur(20px);
+  pointer-events:none;
+}
+
+.page{
+  display:flex;
+  justify-content:center;
+  padding:40px 20px 70px;
+}
+
+.card{
+  position:relative;
+  width:100%;
+  max-width:680px;
+  background:var(--card-bg);
+  border-radius:18px;
+  padding:48px 42px 40px;
+  overflow:hidden;
+}
+
+/* ---------- header ---------- */
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+
+.logo{ display:flex; align-items:center; gap:10px; }
+.logo img{ width:42px; height:32px; object-fit:contain; }
+
+.logo-text{ display:flex; flex-direction:column; line-height:1.1; }
+.logo-text .top{
+  font-weight:700;
+  font-size:18px;
+  letter-spacing:1px;
+  color:var(--heading-blue);
+}
+.logo-text .sub{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--text-muted);
+  margin-top:2px;
+}
+
+/* badge sits partly above the card edge */
+.badge-wrap{
+  position:absolute;
+  top:-22px;
+  right:44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.top-right-badge{
+  position:absolute;
+  top:-14px;
+  right:-14px;
+  width:56px;
+  height:auto;
+  object-fit:contain;
+  z-index:2;
+}
+
+.ribbon{ position:relative; width:60px; height:45px; }
+.ribbon::before,
+.ribbon::after{
+  content:"";
+  position:absolute;
+  top:0;
+  width:20px;
+  height:48px;
+  background:linear-gradient(180deg, var(--ribbon), var(--gold-dark));
+  clip-path:polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+}
+.ribbon::before{ left:8px;  transform:rotate(-10deg); }
+.ribbon::after { left:30px; transform:rotate(10deg); }
+
+.medal{
+  position:relative;
+  margin-top:-30px;
+  width:84px;
+  height:84px;
+  border-radius:0;
+  background:none;
+  border:none;
+  box-shadow:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.medal img{ width:84px; height:84px; object-fit:contain; }
+
+/* ---------- title / name ---------- */
+.title{
+  text-align:center;
+  color:var(--heading-blue);
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:0.5px;
+  margin:34px 0 28px;
+}
+
+.verified-label{
+  color:var(--text-muted);
+  font-size:13px;
+  letter-spacing:1px;
+  margin:0 0 6px;
+}
+
+.name{
+  text-align:center;
+  font-family:'Great Vibes', cursive;
+  font-weight:400;
+  font-size:52px;
+  color:var(--orange);
+  margin:0 0 26px;
+}
+
+.description{
+  font-size:15px;
+  line-height:1.6;
+  color:var(--text-main);
+  margin:0 0 30px;
+}
+.description strong{ color:#ffffff; font-weight:700; }
+
+/* ---------- details row ---------- */
+.details-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:24px;
+  flex-wrap:wrap;
+  margin-bottom:36px;
+}
+
+.details-col{ flex:1; min-width:240px; font-size:14px; line-height:1.7; }
+.details-col p{ margin:0 0 10px; }
+.details-col strong{ color:#ffffff; }
+.skillset{ color:var(--text-main); }
+
+.subject-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  color:var(--text-main);
+}
+.subject-table th,
+.subject-table td{
+  padding:12px 14px;
+  border:1px solid rgba(255,255,255,0.16);
+  text-align:left;
+  font-size:14px;
+}
+.subject-table th{
+  background:rgba(255,255,255,0.08);
+  color:var(--gold-light);
+  font-weight:700;
+}
+.subject-table tr:nth-child(even){
+  background:rgba(255,255,255,0.04);
+}
+.subject-table td{
+  color:var(--text-main);
+}
+
+.approved-col{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+  padding-top:2px;
+}
+.check-circle{
+  width:24px; height:24px;
+  border-radius:50%;
+  background:var(--green);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.check-circle svg{ width:14px; height:14px; }
+.approved-text{ font-weight:700; font-size:16px; color:var(--green); }
+
+/* ---------- signature ---------- */
+.signature-block{ text-align:center; margin-bottom:34px; }
+.signature-block img{ height:60px; margin-bottom:6px; }
+.signature-img{
+  font-family:'Caveat', cursive;
+  font-size:32px;
+  color:#6b6b6b;
+  margin-bottom:6px;
+}
+.signature-name{ font-size:14px; color:var(--text-main); margin:0; }
+
+/* ---------- footer ---------- */
+.footer-row{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  font-size:12px;
+  color:var(--text-muted);
+}
+
+/* ---------- decorative circuit, bottom right of card ---------- */
+.deco{
+  position:absolute;
+  right:-30px;
+  bottom:-22px;
+  opacity:0.9;
+  pointer-events:none;
+  width:150px;
+  height:auto;
+}
+
+@media (max-width:480px){
+  .card{ padding:42px 24px 32px; }
+  .title{ font-size:21px; }
+  .name{ font-size:36px; }
+  .badge-wrap{ right:24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-header">
+      <div class="logo">
+        <img src="Gemini_Generated_Image_b6l2s5b6l2s5b6l2-removebg-preview.png" alt="Gemini logo" class="school-logo">
+        <div class="logo-text">
+          <span class="top">UWEZO INSTITUTE OF COMPUTER STUDIES</span>
+          <span class="sub">Skills.innovation.Exellence</span>
+        </div>
+      </div>
+
+      <div class="badge-wrap">
+        <div class="ribbon"></div>
+        <div class="medal">
+          <img src="Screenshot_20260618_121727_Gallery-removebg-preview.png" alt="">
+        </div>
+        <img src="Insignia_De_Cinta_Dorada_De_Primera_Calidad_PNG__dibujos__Insignia_De_Cinta_Dorada__Etiqueta_De_Premio__Emblema_De_Calidad_PNG_Imagen_para_Descarga_Gratuita___Pngtree-removebg-preview.png" alt="" class="top-right-badge">
+      </div>
+    </div>
+
+    <h1 class="title">CERTIFICATE VERIFICATION</h1>
+
+    <p class="verified-label">VERIFIED FOR:</p>
+    <h2 class="name">Esther Wambui Gaitara</h2>
+
+    <p class="description">
+      For successfully completing the <strong>Computer Packages Course </strong> Uwezo institute of computer studies, and issued a certificate on <strong>26th Jan 2024</strong>.
+    </p>
+
+    <div class="details-row">
+      <div class="details-col">
+        <p><strong>Course Duration:</strong> 3 Months</p>
+        <p><strong>Subject Breakdown:</strong></p>
+        <table class="subject-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Microsoft Word</td>
+              <td>Distinction</td>
+            </tr>
+            <tr>
+              <td>Microsoft Excel</td>
+              <td>Credit</td>
+            </tr>
+            <tr>
+              <td>Microsoft PowerPoint</td>
+              <td>Distinction</td>
+            </tr>
+            <tr>
+              <td>Microsoft Publisher</td>
+              <td>Credit</td>
+            </tr>
+            <tr>
+              <td>Windows Operating System</td>
+              <td>Distinction</td>
+            </tr>
+            <tr>
+              <td>Basic Computer Maintenance &amp; Troubleshooting</td>
+              <td>Pass</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="approved-col">
+        <span class="check-circle">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="#0b0b0c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="approved-text">Approved</span>
+      </div>
+    </div>
+
+    <div class="signature-block">
+      <p class="signature-name">Daniel Mulwa - Tutor, Uwezo Institute of Computer Studies</p>
+    </div>
+
+    <div class="footer-row">
+      <span>Student ID: 10073519</span>
+      <span>For more information contact: info@uwezoinstitute.ac.ke</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
